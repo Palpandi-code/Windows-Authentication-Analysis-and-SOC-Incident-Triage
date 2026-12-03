@@ -68,7 +68,7 @@ index=*
 - Eight sources and eight sourcetypes were observed.
 - Windows Security Event Logs were available for investigation.
 
-![Initial Log Discovery](screenshots/01_log_discovery.webp)
+![Initial Log Discovery](screenshots/01_log_discovery.png)
 
 ### Step 2: Index Identification
 
@@ -86,7 +86,7 @@ index=*
 - The logs were available in the `main` index.
 - A total of 144,759 events were returned during this search.
 
-![Index Identification](screenshots/02_index_check.webp)
+![Index Identification](screenshots/02_index_check.png)
 
 ### Step 3: Authentication Log Discovery
 
@@ -111,7 +111,7 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 - 1,134 authentication events were identified.
 - Both successful and failed logon events were available for analysis.
 
-![Authentication Logs](screenshots/03_authentication_logs.webp)
+![Authentication Logs](screenshots/03_authentication_logs.png)
 
 ### Step 4: Authentication Baseline
 
@@ -138,7 +138,7 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 
 Only one failed logon was observed, with no repeated authentication failure pattern in this search.
 
-![Authentication Count](screenshots/04_authentication_count.webp)
+![Authentication Count](screenshots/04_authentication_count.png)
 
 ### Step 5: Failed Logon Investigation
 
@@ -157,7 +157,7 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 - No repeated failed logon attempts were observed within the selected time range.
 - Further investigation was performed to understand the failure.
 
-![Failed Logon](screenshots/05_failed_logon.webp)
+![Failed Logon](screenshots/05_failed_logon.png)
 
 ### Step 6: Failed Logon Event Analysis
 
@@ -182,7 +182,7 @@ The sub-status code `0xC000006A` indicates an incorrect password.
 
 The failed authentication request was associated with ASUS Software Manager. No source network address was recorded in the event.
 
-![Failed Logon Details](screenshots/06_failed_logon_details.webp)
+![Failed Logon Details](screenshots/06_failed_logon_details.png)
 
 ### Step 7: Field Extraction
 
@@ -208,7 +208,7 @@ The event contained both computer and user account information.
 
 Although the logon type was interactive, the caller process information does not establish that a user manually entered an incorrect password.
 
-![Field Extraction](screenshots/07_field_extraction.webp)
+![Field Extraction](screenshots/07_field_extraction.png)
 
 ### Step 8: Successful Logon Type Analysis
 
@@ -236,7 +236,7 @@ Service logons accounted for approximately 95.23% of successful authentication e
 
 No Type 3 (Network) or Type 10 (Remote Interactive) successful logons were observed in this search.
 
-![Logon Types](screenshots/08_logon_types.webp)
+![Logon Types](screenshots/08_logon_types.png)
 
 ### Step 9: Caller Process Path Validation
 
@@ -258,7 +258,7 @@ Verified the executable's existence using Windows File Explorer.
 
 The executable was present in the Windows DriverStore directory alongside other ASUS software components.
 
-![Process Path](screenshots/09_process_path.webp)
+![Process Path](screenshots/09_process_path.png)
 
 ### Step 10: Publisher Certificate Validation
 
@@ -275,7 +275,7 @@ Examined the executable's code-signing certificate to identify the software publ
 
 The certificate identified ASUSTeK COMPUTER INC. as the software publisher.
 
-![Publisher Certificate](screenshots/10_publisher_certificate.webp)
+![Publisher Certificate](screenshots/10_publisher_certificate.png)
 
 ### Step 11: Digital Signature Verification
 
@@ -287,7 +287,7 @@ Examined the Digital Signatures tab in the executable's file properties.
 - Microsoft catalog signatures were also present.
 - SHA-256 was listed as the digest algorithm.
 
-![Digital Signature](screenshots/11_digital_signature.webp)
+![Digital Signature](screenshots/11_digital_signature.png)
 
 ### Step 12: Signature Details Verification
 
@@ -306,7 +306,7 @@ Windows confirmed that the ASUSTeK digital signature was valid.
 
 This supported the authenticity and integrity of the inspected executable.
 
-![Signature Details](screenshots/12_signature_details.webp)
+![Signature Details](screenshots/12_signature_details.png)
 
 ## Investigation Summary
 
