@@ -2,19 +2,19 @@
 
 ## Project Overview
 
-This project demonstrates a SOC L1 investigation using Splunk Enterprise to analyse Windows Security Event Logs, establish an authentication baseline, investigate failed logon activity and identify potential brute-force indicators.
+This project demonstrates a SOC L1 investigation using Splunk Enterprise to analyse Windows Security Event Logs, establish authentication baselines, investigate failed logons and assess potential brute-force indicators.
 
-The investigation focuses on understanding authentication behaviour, analysing failed logon events, validating the associated caller process and making an evidence-based incident triage decision.
+The investigation includes caller process analysis, digital signature verification and evidence-based incident triage.
 
 ## Objectives
 
-- Identify and analyse Windows Security Event Logs.
-- Establish a successful and failed authentication baseline.
-- Investigate failed logon activity.
+- Analyse Windows Security Event Logs.
+- Establish an authentication baseline.
+- Investigate failed logon events.
 - Analyse Windows logon types.
-- Identify potential brute-force indicators.
-- Validate the caller process and its digital signature.
-- Perform incident classification and escalation assessment.
+- Assess potential brute-force indicators.
+- Validate the associated caller process.
+- Perform evidence-based incident triage.
 
 ## Lab Environment
 
@@ -28,32 +28,32 @@ The investigation focuses on understanding authentication behaviour, analysing f
 | Index | main |
 | Source | WinEventLog:Security |
 | Sourcetype | WinEventLog:Security |
-| Query Language | Search Processing Language (SPL) |
+| Query Language | SPL |
 | Investigation Period | Last 7 Days |
 
 ## Lab Architecture
 
 ```text
 Windows Host
-     |
-     v
+      |
+      v
 Windows Security Event Logs
-     |
-     v
+      |
+      v
 Splunk Universal Forwarder
-     |
-     v
+      |
+      v
 Splunk Enterprise (Ubuntu VM)
-     |
-     v
-SOC Log Analysis and Incident Triage
+      |
+      v
+SOC Analysis and Incident Triage
 ```
 
 ## Investigation Process
 
 ### Step 1: Initial Log Discovery
 
-Performed an initial search to identify available logs in Splunk and confirm that events were being received from the Windows endpoint.
+Performed an initial search to identify available logs and confirm log ingestion.
 
 **SPL Query:**
 
@@ -66,9 +66,11 @@ index=*
 - 142,747 events were returned.
 - One host was identified.
 - Eight sources and eight sourcetypes were observed.
-- Windows Security Event Logs were available for investigation.
+- Windows Security Event Logs were available.
 
-![Initial Log Discovery](screenshots/01_log_discovery.png)
+![Initial Log Discovery](./screenshots/01_log_discovery.png)
+
+---
 
 ### Step 2: Index Identification
 
@@ -83,21 +85,21 @@ index=*
 
 **Findings:**
 
-- The logs were available in the `main` index.
-- A total of 144,759 events were returned during this search.
+- Index: main
+- Total events: 144,759
 
-![Index Identification](screenshots/02_index_check.png)
+![Index Identification](./screenshots/02_index_check.png)
+
+---
 
 ### Step 3: Authentication Log Discovery
 
-Filtered Windows Security Event Logs to identify successful and failed logon events.
-
-**Windows Event IDs:**
+Filtered Windows Security Event Logs to identify successful and failed authentication events.
 
 | Event ID | Description |
 |---|---|
-| 4624 | Successful logon |
-| 4625 | Failed logon |
+| 4624 | Successful Logon |
+| 4625 | Failed Logon |
 
 **SPL Query:**
 
@@ -111,11 +113,13 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 - 1,134 authentication events were identified.
 - Both successful and failed logon events were available for analysis.
 
-![Authentication Logs](screenshots/03_authentication_logs.png)
+![Authentication Logs](./screenshots/03_authentication_logs.png)
+
+---
 
 ### Step 4: Authentication Baseline
 
-Calculated the number of successful and failed logon events to understand authentication behaviour.
+Calculated successful and failed logon counts to establish an authentication baseline.
 
 **SPL Query:**
 
@@ -136,13 +140,15 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 - Successful logon rate: 99.91%
 - Failed logon rate: 0.09%
 
-Only one failed logon was observed, with no repeated authentication failure pattern in this search.
+Only one failed logon was identified during this search.
 
-![Authentication Count](screenshots/04_authentication_count.png)
+![Authentication Count](./screenshots/04_authentication_count.png)
+
+---
 
 ### Step 5: Failed Logon Investigation
 
-Isolated Event ID 4625 to investigate the failed authentication activity.
+Isolated failed authentication events for further investigation.
 
 **SPL Query:**
 
@@ -153,17 +159,17 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 
 **Findings:**
 
-- Only one failed logon event was identified.
-- No repeated failed logon attempts were observed within the selected time range.
-- Further investigation was performed to understand the failure.
+- One failed logon event was identified.
+- No repeated authentication failure pattern was observed.
+- Further investigation was required to understand the failure.
 
-![Failed Logon](screenshots/05_failed_logon.png)
+![Failed Logon](./screenshots/05_failed_logon.png)
+
+---
 
 ### Step 6: Failed Logon Event Analysis
 
-Expanded the raw Windows Security Event Log to examine the failure reason, authentication information, network information and caller process.
-
-**Key Findings:**
+Examined the raw event to identify the failure reason, caller process and authentication information.
 
 | Field | Observed Value |
 |---|---|
@@ -178,15 +184,17 @@ Expanded the raw Windows Security Event Log to examine the failure reason, authe
 | Logon Process | Advapi |
 | Authentication Package | Negotiate |
 
-The sub-status code `0xC000006A` indicates an incorrect password.
+The sub-status code 0xC000006A indicates an incorrect password.
 
-The failed authentication request was associated with ASUS Software Manager. No source network address was recorded in the event.
+The authentication failure was associated with ASUS Software Manager.
 
-![Failed Logon Details](screenshots/06_failed_logon_details.png)
+![Failed Logon Details](./screenshots/06_failed_logon_details.png)
+
+---
 
 ### Step 7: Field Extraction
 
-Displayed relevant fields from the failed logon event in a structured table to simplify the investigation.
+Displayed relevant fields in a structured table to simplify the investigation.
 
 **SPL Query:**
 
@@ -201,18 +209,18 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 - Event ID: 4625
 - Logon Type: 2 (Interactive)
 - Source Network Address: Not recorded
-- Failure Reason: Unknown user name or bad password
 - Caller Process: AsusSoftwareManager.exe
+- Failure Reason: Unknown user name or bad password
 
-The event contained both computer and user account information.
+The interactive logon type does not independently establish that a user manually entered an incorrect password.
 
-Although the logon type was interactive, the caller process information does not establish that a user manually entered an incorrect password.
+![Field Extraction](./screenshots/07_field_extraction.png)
 
-![Field Extraction](screenshots/07_field_extraction.png)
+---
 
 ### Step 8: Successful Logon Type Analysis
 
-Analysed successful logon events to understand the authentication behaviour of the Windows endpoint.
+Analysed successful logon events to understand endpoint authentication behaviour.
 
 **SPL Query:**
 
@@ -232,15 +240,16 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 | 0 | System | 7 |
 | Total | | 1,152 |
 
-Service logons accounted for approximately 95.23% of successful authentication events in this search.
+- Service logons accounted for approximately 95.23% of successful logons.
+- No Type 3 (Network) or Type 10 (Remote Interactive) successful logons were observed in this search.
 
-No Type 3 (Network) or Type 10 (Remote Interactive) successful logons were observed in this search.
+![Logon Types](./screenshots/08_logon_types.png)
 
-![Logon Types](screenshots/08_logon_types.png)
+---
 
 ### Step 9: Caller Process Path Validation
 
-Investigated the executable associated with the failed logon event.
+Investigated the executable associated with the failed authentication event.
 
 **Caller Process:**
 
@@ -254,17 +263,19 @@ AsusSoftwareManager.exe
 C:\Windows\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f7d\ASUSSoftwareManager\AsusSoftwareManager.exe
 ```
 
-Verified the executable's existence using Windows File Explorer.
+**Findings:**
 
-The executable was present in the Windows DriverStore directory alongside other ASUS software components.
+- The executable was located using Windows File Explorer.
+- The file was present in the Windows DriverStore directory.
+- Other ASUS software components were present in the same directory.
 
-![Process Path](screenshots/09_process_path.png)
+![Process Path](./screenshots/09_process_path.png)
+
+---
 
 ### Step 10: Publisher Certificate Validation
 
-Examined the executable's code-signing certificate to identify the software publisher.
-
-**Certificate Information:**
+Examined the executable's code-signing certificate to identify its publisher.
 
 | Field | Observed Value |
 |---|---|
@@ -275,47 +286,49 @@ Examined the executable's code-signing certificate to identify the software publ
 
 The certificate identified ASUSTeK COMPUTER INC. as the software publisher.
 
-![Publisher Certificate](screenshots/10_publisher_certificate.png)
+![Publisher Certificate](./screenshots/10_publisher_certificate.png)
+
+---
 
 ### Step 11: Digital Signature Verification
 
-Examined the Digital Signatures tab in the executable's file properties.
+Examined the ASUSTeK digital signature using Windows file properties.
+
+**Findings:**
+
+- Signer: ASUSTeK COMPUTER INC.
+- Signature Status: This digital signature is OK.
+- Signing Date: September 12, 2026.
+
+Windows confirmed that the ASUSTeK digital signature was valid.
+
+![Digital Signature Verification](./screenshots/11_digital_signature.png)
+
+---
+
+### Step 12: Signature Information
+
+Reviewed the available embedded and catalog signatures.
 
 **Findings:**
 
 - ASUSTeK and Microsoft embedded signatures were listed.
-- Microsoft catalog signatures were also present.
+- Microsoft catalog signatures were present.
 - SHA-256 was listed as the digest algorithm.
+- The ASUSTeK signature was verified in the previous step.
 
-![Digital Signature](screenshots/11_digital_signature.png)
+![Signature Information](./screenshots/12_signature_details.png)
 
-### Step 12: Signature Details Verification
-
-Examined the ASUSTeK digital signature to verify its validity.
-
-**Findings:**
-
-| Field | Observed Value |
-|---|---|
-| Signer | ASUSTeK COMPUTER INC. |
-| Signature Status | This digital signature is OK |
-| Signing Date | September 12, 2026 |
-| Verification Method | Windows Digital Signature Details |
-
-Windows confirmed that the ASUSTeK digital signature was valid.
-
-This supported the authenticity and integrity of the inspected executable.
-
-![Signature Details](screenshots/12_signature_details.png)
+---
 
 ## Investigation Summary
 
 | Investigation Area | Finding |
 |---|---|
-| Authentication Baseline | 1,137 events |
+| Authentication Events | 1,137 |
 | Successful Logons | 1,136 |
 | Failed Logons | 1 |
-| Authentication Failure Rate | 0.09% |
+| Failure Rate | 0.09% |
 | Failed Logon Type | Interactive (Type 2) |
 | Failure Cause | Incorrect password |
 | Source Network Address | Not recorded |
@@ -337,25 +350,26 @@ This supported the authenticity and integrity of the inspected executable.
 
 ### Reason for Closure
 
-- Only one failed logon was observed.
-- No repeated authentication failure pattern was identified.
+- Only one failed authentication event was identified.
+- No repeated authentication failure pattern was observed.
 - The associated executable was present in the Windows DriverStore directory.
-- The software publisher was identified as ASUSTeK COMPUTER INC.
+- The publisher was identified as ASUSTeK COMPUTER INC.
 - The ASUSTeK digital signature was confirmed as valid.
 
-Based on the available evidence, the event was classified as a likely benign authentication failure and closed without escalation.
+Based on the available evidence, the event was classified as a likely benign authentication failure and closed without escalation in this lab investigation.
 
 ## Investigation Limitations
 
 - Searches were performed using a rolling seven-day time range while new logs were being collected. Therefore, event counts varied between searches.
-- The raw Windows event timestamp and Splunk display timestamp differed by five hours and thirty minutes. Timezone settings require verification before detailed timeline correlation.
-- A valid digital signature supports executable authenticity but does not independently prove that all process activity is benign.
+- A timestamp difference of five hours and thirty minutes was observed between the raw event and Splunk display time. Timezone settings require verification before timeline correlation.
+- A valid digital signature supports executable authenticity and integrity but does not independently establish that all process activity is benign.
 - The investigation was limited to the available logs from a single Windows endpoint.
 
 ## Skills Demonstrated
 
 - Splunk Enterprise
 - Search Processing Language (SPL)
+- SIEM Monitoring
 - Windows Security Event Log Analysis
 - Authentication Monitoring
 - Windows Event ID Analysis
@@ -364,15 +378,14 @@ Based on the available evidence, the event was classified as a likely benign aut
 - Caller Process Investigation
 - Digital Signature Verification
 - SOC L1 Incident Triage
-- Evidence-Based Incident Classification
 - Security Investigation Documentation
 
 ## Conclusion
 
 This project demonstrates a practical SOC L1 investigation of Windows authentication activity using Splunk Enterprise.
 
-The investigation identified an isolated failed logon associated with ASUS Software Manager. Process path validation, publisher certificate analysis and digital signature verification supported a likely benign classification.
+An isolated failed logon associated with ASUS Software Manager was investigated through authentication log analysis, process path validation, publisher certificate analysis and digital signature verification.
 
-No brute-force indicators were identified within the reviewed logs. Based on the available evidence, the investigation was closed without escalation.
+No brute-force indicators were identified within the reviewed logs. Based on the available evidence, the event was classified as likely benign and closed without escalation.
 
-The project highlights the importance of investigating authentication failures using contextual evidence rather than treating every failed logon as a security incident.
+This investigation highlights the importance of contextual analysis and evidence-based decision-making in Security Operations.
