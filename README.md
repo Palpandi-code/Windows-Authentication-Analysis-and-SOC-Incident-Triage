@@ -68,7 +68,7 @@ index=*
 - Eight sources and eight sourcetypes were observed.
 - Windows Security Event Logs were available.
 
-![Initial Log Discovery](./screenshots/01_log_discovery.png)
+![Initial Log Discovery](./screenshots/01_log_discovery%282%29.webp)
 
 ---
 
@@ -88,7 +88,7 @@ index=*
 - Index: main
 - Total events: 144,759
 
-![Index Identification](./screenshots/02_index_check.png)
+![Index Identification](./screenshots/02_index_check%282%29.webp)
 
 ---
 
@@ -113,7 +113,7 @@ index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 - 1,134 authentication events were identified.
 - Both successful and failed logon events were available for analysis.
 
-![Authentication Logs](./screenshots/03_authentication_logs.png)
+![Authentication Logs](./screenshots/03_authentication_logs%282%29.webp)
 
 ---
 
@@ -132,7 +132,7 @@ index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 **Findings:**
 
 | Authentication Activity | Event ID | Count |
-|---|---|---:|
+|---|---:|---:|
 | Successful Logons | 4624 | 1,136 |
 | Failed Logons | 4625 | 1 |
 | Total | | 1,137 |
@@ -142,7 +142,7 @@ index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 
 Only one failed logon was identified during this search.
 
-![Authentication Count](./screenshots/04_authentication_count.png)
+![Authentication Count](./screenshots/04_authentication_count%282%29.webp)
 
 ---
 
@@ -163,7 +163,7 @@ index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 - No repeated authentication failure pattern was observed.
 - Further investigation was performed to understand the failure.
 
-![Failed Logon](./screenshots/05_failed_logon.png)
+![Failed Logon](./screenshots/05_failed_logon%282%29.webp)
 
 ---
 
@@ -188,7 +188,7 @@ The sub-status code 0xC000006A indicates an incorrect password.
 
 The failed authentication request was associated with ASUS Software Manager.
 
-![Failed Logon Details](./screenshots/06_failed_logon_details.png)
+![Failed Logon Details](./screenshots/06_failed_logon_details%282%29.webp)
 
 ---
 
@@ -214,7 +214,7 @@ index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 
 The interactive logon type does not independently establish that a user manually entered an incorrect password.
 
-![Field Extraction](./screenshots/07_field_extraction.png)
+![Field Extraction](./screenshots/07_field_extraction%282%29.webp)
 
 ---
 
@@ -243,7 +243,7 @@ index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 - Service logons accounted for approximately 95.23% of successful logons.
 - No Type 3 (Network) or Type 10 (Remote Interactive) successful logons were observed in this search.
 
-![Logon Types](./screenshots/08_logon_types.png)
+![Logon Types](./screenshots/08_logon_types%282%29.webp)
 
 ---
 
@@ -269,7 +269,7 @@ C:\Windows\System32\DriverStore\FileRepository\asussci2.inf_amd64_01a5341a45b84f
 - The file was present in the Windows DriverStore directory.
 - Other ASUS software components were present in the same directory.
 
-![Process Path](./screenshots/09_process_path.png)
+![Process Path](./screenshots/09_process_path%282%29.webp)
 
 ---
 
@@ -286,7 +286,7 @@ Examined the executable's code-signing certificate to identify its publisher.
 
 The certificate identified ASUSTeK COMPUTER INC. as the software publisher.
 
-![Publisher Certificate](./screenshots/10_publisher_certificate.png)
+![Publisher Certificate](./screenshots/10_publisher_certificate%282%29.webp)
 
 ---
 
@@ -302,7 +302,7 @@ Examined the ASUSTeK digital signature using Windows file properties.
 
 Windows confirmed that the ASUSTeK digital signature was valid.
 
-![Digital Signature Verification](./screenshots/11_digital_signature.png)
+![Digital Signature Verification](./screenshots/11_digital_signature%284%29.webp)
 
 ---
 
@@ -317,7 +317,7 @@ Reviewed the available embedded and catalog signatures.
 - SHA-256 was listed as the digest algorithm.
 - The ASUSTeK signature was verified in the previous step.
 
-![Signature Information](./screenshots/12_signature_details.png)
+![Signature Information](./screenshots/12_signature_details%282%29.webp)
 
 ---
 
@@ -378,7 +378,6 @@ Based on the available evidence, the event was classified as a likely benign aut
 - Caller Process Investigation
 - Digital Signature Verification
 - SOC L1 Incident Triage
-- Evidence-Based Incident Classification
 - Security Investigation Documentation
 
 ## Conclusion
