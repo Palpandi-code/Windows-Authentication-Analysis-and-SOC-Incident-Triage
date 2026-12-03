@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-This project demonstrates a SOC L1 investigation using Splunk Enterprise to analyse Windows Security Event Logs, establish authentication baselines, investigate failed logons and assess potential brute-force indicators.
+This project demonstrates a SOC L1 investigation using Splunk Enterprise to analyse Windows Security Event Logs, investigate failed authentication activity, assess potential brute-force indicators and perform evidence-based incident triage.
 
-The investigation includes caller process analysis, digital signature verification and evidence-based incident triage.
+The investigation includes authentication baseline analysis, caller process validation, publisher certificate analysis and digital signature verification.
 
 ## Objectives
 
@@ -12,9 +12,9 @@ The investigation includes caller process analysis, digital signature verificati
 - Establish an authentication baseline.
 - Investigate failed logon events.
 - Analyse Windows logon types.
-- Assess potential brute-force indicators.
+- Identify potential brute-force indicators.
 - Validate the associated caller process.
-- Perform evidence-based incident triage.
+- Perform SOC L1 incident triage.
 
 ## Lab Environment
 
@@ -35,17 +35,17 @@ The investigation includes caller process analysis, digital signature verificati
 
 ```text
 Windows Host
-      |
-      v
+     |
+     v
 Windows Security Event Logs
-      |
-      v
+     |
+     v
 Splunk Universal Forwarder
-      |
-      v
+     |
+     v
 Splunk Enterprise (Ubuntu VM)
-      |
-      v
+     |
+     v
 SOC Analysis and Incident Triage
 ```
 
@@ -104,7 +104,7 @@ Filtered Windows Security Event Logs to identify successful and failed authentic
 **SPL Query:**
 
 ```spl
-index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
+index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 | search EventCode IN (4624,4625)
 ```
 
@@ -124,7 +124,7 @@ Calculated successful and failed logon counts to establish an authentication bas
 **SPL Query:**
 
 ```spl
-index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
+index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 | search EventCode IN (4624,4625)
 | stats count by EventCode
 ```
@@ -153,7 +153,7 @@ Isolated failed authentication events for further investigation.
 **SPL Query:**
 
 ```spl
-index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
+index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 | search EventCode=4625
 ```
 
@@ -161,7 +161,7 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 
 - One failed logon event was identified.
 - No repeated authentication failure pattern was observed.
-- Further investigation was required to understand the failure.
+- Further investigation was performed to understand the failure.
 
 ![Failed Logon](./screenshots/05_failed_logon.png)
 
@@ -169,7 +169,7 @@ index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
 
 ### Step 6: Failed Logon Event Analysis
 
-Examined the raw event to identify the failure reason, caller process and authentication information.
+Examined the raw Windows Security Event Log to identify the failure reason, caller process and authentication information.
 
 | Field | Observed Value |
 |---|---|
@@ -186,7 +186,7 @@ Examined the raw event to identify the failure reason, caller process and authen
 
 The sub-status code 0xC000006A indicates an incorrect password.
 
-The authentication failure was associated with ASUS Software Manager.
+The failed authentication request was associated with ASUS Software Manager.
 
 ![Failed Logon Details](./screenshots/06_failed_logon_details.png)
 
@@ -199,7 +199,7 @@ Displayed relevant fields in a structured table to simplify the investigation.
 **SPL Query:**
 
 ```spl
-index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
+index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 | search EventCode=4625
 | table _time EventCode Account_Name Source_Network_Address Logon_Type Failure_Reason Caller_Process_Name
 ```
@@ -225,7 +225,7 @@ Analysed successful logon events to understand endpoint authentication behaviour
 **SPL Query:**
 
 ```spl
-index="main" source="WinEventLog:Security" sourcetype="WinEventLog:Security"
+index="main" source="wineventlog:security" sourcetype="WinEventLog:Security"
 | search EventCode=4624
 | stats count as successful_logins by Logon_Type
 | sort - successful_logins
@@ -362,7 +362,7 @@ Based on the available evidence, the event was classified as a likely benign aut
 
 - Searches were performed using a rolling seven-day time range while new logs were being collected. Therefore, event counts varied between searches.
 - A timestamp difference of five hours and thirty minutes was observed between the raw event and Splunk display time. Timezone settings require verification before timeline correlation.
-- A valid digital signature supports executable authenticity and integrity but does not independently establish that all process activity is benign.
+- A valid digital signature supports executable authenticity and integrity but does not independently prove that all process activity is benign or that the inspected file was identical at the time of the event.
 - The investigation was limited to the available logs from a single Windows endpoint.
 
 ## Skills Demonstrated
@@ -378,6 +378,7 @@ Based on the available evidence, the event was classified as a likely benign aut
 - Caller Process Investigation
 - Digital Signature Verification
 - SOC L1 Incident Triage
+- Evidence-Based Incident Classification
 - Security Investigation Documentation
 
 ## Conclusion
